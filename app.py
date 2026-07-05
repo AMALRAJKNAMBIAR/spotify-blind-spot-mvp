@@ -88,13 +88,9 @@ with st.expander("🤖 Why traditional recommendation systems can't do this"):
     </div>
     """, unsafe_allow_html=True)
 
-# ─── API key ──────────────────────────────────────────────────────────────────
-with st.sidebar:
-    st.header("Configuration")
-    api_key = st.text_input("Claude API Key", type="password", placeholder="sk-ant-api03-...")
-    st.markdown("---")
-    st.caption("Your key is never stored. It's used only for this session's analysis.")
-    st.markdown("[Get a free API key →](https://console.anthropic.com)")
+# ─── API key — set once here, no UI input needed ──────────────────────────────
+CLAUDE_API_KEY = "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"   # <-- paste your key here
+api_key = CLAUDE_API_KEY
 
 # ─── Input form ───────────────────────────────────────────────────────────────
 st.subheader("Step 1 — Tell me what you already listen to")
@@ -121,13 +117,11 @@ with col2:
 run_btn = st.button(
     "🔍 Reveal My Musical Blind Spots",
     type="primary",
-    disabled=not (artists_input.strip() and api_key.strip()),
+    disabled=not artists_input.strip(),
     use_container_width=True
 )
 
-if not api_key.strip():
-    st.info("Add your Claude API key in the sidebar to analyze your blind spots.")
-elif not artists_input.strip():
+if not artists_input.strip():
     st.info("Enter at least 3 favorite artists above.")
 
 # ─── Analysis ─────────────────────────────────────────────────────────────────
@@ -209,7 +203,7 @@ if run_btn:
             st.error("Analysis returned unexpected format. Try again.")
             st.stop()
         except anthropic.AuthenticationError:
-            st.error("Invalid API key. Check your Claude API key in the sidebar.")
+            st.error("Invalid API key. Update the CLAUDE_API_KEY value in app.py.")
             st.stop()
         except Exception as e:
             st.error(f"Analysis failed: {e}")
